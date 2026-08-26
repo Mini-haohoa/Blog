@@ -1,0 +1,450 @@
+### ============================================
+### 博客系统 API 接口文档（HTTP Client）
+### 作者：MiniMax-M3
+### BaseUrl: http://localhost:4000
+### 接口前缀：/api/v1
+### ============================================
+
+@baseUrl = http://localhost:4000
+@apiPrefix = {{baseUrl}}/api/v1
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.xxx
+@refreshToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.yyy
+
+
+### ============================================
+### 一、公开路由（不带 /api 前缀）
+### ============================================
+
+### 1.1 健康检查
+GET {{baseUrl}}/health
+
+### 1.2 RSS 2.0 订阅
+GET {{baseUrl}}/rss.xml
+
+### 1.3 Atom 订阅
+GET {{baseUrl}}/atom.xml
+
+### 1.4 Sitemap
+GET {{baseUrl}}/sitemap.xml
+
+### 1.5 robots.txt
+GET {{baseUrl}}/robots.txt
+
+
+### ============================================
+### 二、认证模块 /api/v1/auth
+### ============================================
+
+### 2.1 用户注册
+POST {{apiPrefix}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "zhangsan",
+  "email": "zhangsan@example.com",
+  "password": "123456",
+  "nickname": "张三"
+}
+
+### 2.2 用户登录
+POST {{apiPrefix}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "zhangsan",
+  "password": "123456"
+}
+
+### 2.3 用户登录（邮箱）
+POST {{apiPrefix}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "zhangsan@example.com",
+  "password": "123456"
+}
+
+### 2.4 刷新 Token
+POST {{apiPrefix}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 2.5 退出登录
+POST {{apiPrefix}}/auth/logout
+Content-Type: application/json
+
+
+### ============================================
+### 三、用户模块 /api/v1/users
+### ============================================
+
+### 3.1 获取当前用户信息（需登录）
+GET {{apiPrefix}}/users/me
+Authorization: Bearer {{token}}
+
+### 3.2 修改当前用户资料（需登录）
+PATCH {{apiPrefix}}/users/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nickname": "新昵称",
+  "bio": "个人简介",
+  "avatar": "https://example.com/avatar.png"
+}
+
+### 3.3 修改当前用户密码（需登录）
+PATCH {{apiPrefix}}/users/me/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "oldPassword": "123456",
+  "newPassword": "654321"
+}
+
+### 3.4 根据 ID 获取用户信息
+GET {{apiPrefix}}/users/1
+
+### 3.5 获取某用户发布的文章列表
+GET {{apiPrefix}}/users/1/articles?page=1&pageSize=10
+
+
+### ============================================
+### 四、文章模块 /api/v1/articles
+### ============================================
+
+### 4.1 文章列表（支持分页/筛选/搜索/排序）
+GET {{apiPrefix}}/articles?page=1&pageSize=10&category=tech&tag=vue&keyword=博客&sort=latest
+
+### 4.2 热门文章
+GET {{apiPrefix}}/articles/hot
+
+### 4.3 最新文章
+GET {{apiPrefix}}/articles/recent
+
+### 4.4 文章详情（按 ID 或 slug）
+GET {{apiPrefix}}/articles/1
+GET {{apiPrefix}}/articles/my-first-article
+
+### 4.5 点赞文章（需登录或可选）
+POST {{apiPrefix}}/articles/1/like
+Authorization: Bearer {{token}}
+
+### 4.6 取消点赞
+DELETE {{apiPrefix}}/articles/1/like
+Authorization: Bearer {{token}}
+
+### 4.7 获取某文章评论列表
+GET {{apiPrefix}}/articles/1/comments?page=1&pageSize=20
+
+### 4.8 发表评论（需登录或可选）
+POST {{apiPrefix}}/articles/1/comments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "content": "这是一条评论",
+  "nickname": "路人甲",
+  "email": "visitor@example.com",
+  "website": "https://example.com",
+  "parentId": null
+}
+
+### 4.9 创建文章（管理员）
+POST {{apiPrefix}}/articles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "我的第一篇博客",
+  "slug": "my-first-article",
+  "summary": "这是文章摘要",
+  "content": "这是文章的 Markdown 内容...",
+  "cover": "https://example.com/cover.png",
+  "status": "published",
+  "isTop": false,
+  "allowComment": true,
+  "categoryId": 1,
+  "tagIds": [1, 2, 3]
+}
+
+### 4.10 更新文章（管理员）
+PATCH {{apiPrefix}}/articles/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "更新后的标题",
+  "summary": "更新后的摘要",
+  "status": "published"
+}
+
+### 4.11 删除文章（管理员）
+DELETE {{apiPrefix}}/articles/1
+Authorization: Bearer {{token}}
+
+### 4.12 发布文章（管理员）
+POST {{apiPrefix}}/articles/1/publish
+Authorization: Bearer {{token}}
+
+
+### ============================================
+### 五、分类模块 /api/v1/categories
+### ============================================
+
+### 5.1 分类列表
+GET {{apiPrefix}}/categories
+
+### 5.2 分类详情
+GET {{apiPrefix}}/categories/tech
+
+### 5.3 分类下的文章
+GET {{apiPrefix}}/categories/tech/articles?page=1&pageSize=10
+
+### 5.4 创建分类（管理员）
+POST {{apiPrefix}}/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "技术",
+  "slug": "tech",
+  "description": "技术分享分类",
+  "sort": 1
+}
+
+### 5.5 更新分类（管理员）
+PATCH {{apiPrefix}}/categories/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "技术分享",
+  "description": "技术相关的文章"
+}
+
+### 5.6 删除分类（管理员）
+DELETE {{apiPrefix}}/categories/1
+Authorization: Bearer {{token}}
+
+
+### ============================================
+### 六、标签模块 /api/v1/tags
+### ============================================
+
+### 6.1 标签列表
+GET {{apiPrefix}}/tags
+
+### 6.2 标签详情
+GET {{apiPrefix}}/tags/vue
+
+### 6.3 标签下的文章
+GET {{apiPrefix}}/tags/vue/articles?page=1&pageSize=10
+
+### 6.4 创建标签（管理员）
+POST {{apiPrefix}}/tags
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Vue",
+  "slug": "vue"
+}
+
+### 6.5 更新标签（管理员）
+PATCH {{apiPrefix}}/tags/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Vue.js"
+}
+
+### 6.6 删除标签（管理员）
+DELETE {{apiPrefix}}/tags/1
+Authorization: Bearer {{token}}
+
+
+### ============================================
+### 七、评论模块 /api/v1/comments（后台管理）
+### ============================================
+
+### 7.1 评论列表（管理员）
+GET {{apiPrefix}}/comments?page=1&pageSize=20&status=0
+Authorization: Bearer {{token}}
+
+### 7.2 审核评论（管理员）：1=通过 / 0=待审 / -1=拒绝
+PATCH {{apiPrefix}}/comments/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": 1
+}
+
+### 7.3 删除评论
+DELETE {{apiPrefix}}/comments/1
+Authorization: Bearer {{token}}
+
+
+### ============================================
+### 八、友链模块 /api/v1/friend-links
+### ============================================
+
+### 8.1 获取友链列表（公开）
+GET {{apiPrefix}}/friend-links
+
+### 8.2 获取全部友链（管理员，含待审核）
+GET {{apiPrefix}}/friend-links/admin
+Authorization: Bearer {{token}}
+
+### 8.3 申请友链（公开）
+POST {{apiPrefix}}/friend-links/apply
+Content-Type: application/json
+
+{
+  "name": "示例博客",
+  "url": "https://example.com",
+  "logo": "https://example.com/logo.png",
+  "desc": "这是一个很棒的博客"
+}
+
+### 8.4 审核友链（管理员）：0=待审 / 1=通过
+PATCH {{apiPrefix}}/friend-links/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": 1,
+  "sort": 10
+}
+
+### 8.5 删除友链（管理员）
+DELETE {{apiPrefix}}/friend-links/1
+Authorization: Bearer {{token}}
+
+
+### ============================================
+### 九、上传模块 /api/v1/upload（需登录）
+### ============================================
+
+### 9.1 上传文章内容图片
+POST {{apiPrefix}}/upload/image
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="test.png"
+Content-Type: image/png
+
+< ./test.png
+--boundary--
+
+### 9.2 上传头像
+POST {{apiPrefix}}/upload/avatar
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="avatar.png"
+Content-Type: image/png
+
+< ./avatar.png
+--boundary--
+
+### 9.3 上传封面
+POST {{apiPrefix}}/upload/cover
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=boundary
+
+--boundary
+Content-Disposition: form-data; name="file"; filename="cover.png"
+Content-Type: image/png
+
+< ./cover.png
+--boundary--
+
+### 9.4 删除已上传文件
+DELETE {{apiPrefix}}/upload/test-12345.png
+Authorization: Bearer {{token}}
+
+
+### ============================================
+### 十、统计模块 /api/v1/stats
+### ============================================
+
+### 10.1 站点公开统计
+GET {{apiPrefix}}/stats/site
+
+### 10.2 后台仪表盘统计（管理员）
+GET {{apiPrefix}}/stats/dashboard
+Authorization: Bearer {{token}}
+
+### 10.3 记录访问
+POST {{apiPrefix}}/stats/visit
+Content-Type: application/json
+
+{
+  "path": "/articles/1"
+}
+
+
+### ============================================
+### 十一、后台管理 /api/v1/admin（全部需管理员）
+### ============================================
+
+### 11.1 后台文章列表
+GET {{apiPrefix}}/admin/articles?page=1&pageSize=20&status=published&keyword=Vue
+Authorization: Bearer {{token}}
+
+### 11.2 后台用户列表
+GET {{apiPrefix}}/admin/users?page=1&pageSize=20&keyword=zhang
+Authorization: Bearer {{token}}
+
+### 11.3 修改用户角色/状态
+PATCH {{apiPrefix}}/admin/users/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "role": "admin",
+  "status": "active"
+}
+
+### 11.4 重置用户密码（默认重置为 123456）
+POST {{apiPrefix}}/admin/users/2/reset-password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "newPassword": "888888"
+}
+
+### 11.5 获取站点配置
+GET {{apiPrefix}}/admin/config
+Authorization: Bearer {{token}}
+
+### 11.6 更新站点配置（upsert）
+PUT {{apiPrefix}}/admin/config
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "siteName": "我的小站",
+  "siteDesc": "记录与分享",
+  "siteLogo": "https://example.com/logo.png",
+  "siteKeywords": "博客,技术,分享",
+  "siteIcp": "京ICP备00000000号",
+  "beianNumber": "",
+  "github": "https://github.com/xxx",
+  "email": "admin@example.com",
+  "bilibili": "",
+  "weibo": "",
+  "twitter": "",
+  "rssEnable": true,
+  "commentAudit": true
+}

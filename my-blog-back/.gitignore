@@ -1,0 +1,32 @@
+node_modules/
+.env
+.env.local
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Prisma 本地数据库
+prisma/*.db
+prisma/*.db-journal
+dev.db
+dev.db-journal
+
+# 上传文件（生产环境由 OSS/对象存储替代）
+uploads/avatar/*
+uploads/cover/*
+uploads/content/*
+!uploads/avatar/.gitkeep
+!uploads/cover/.gitkeep
+!uploads/content/.gitkeep
+
+# 系统
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 临时文件
+tmp/
+dist/
+build/
+coverage/

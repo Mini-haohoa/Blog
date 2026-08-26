@@ -1,0 +1,189 @@
+// 个人博客 - Prisma Schema
+// 数据库：SQLite 3
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============= 用户 =============
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  nickname     String?
+  avatar       String?
+  bio          String?
+  role         String   @default("user") // user | admin
+  status       Int      @default(1) // 1 正常 / 0 禁言
+  githubId     String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  articles Article[]
+  comments Comment[]
+  likes    Like[]
+
+  @@index([role])
+}
+
+// ============= 分类 =============
+model Category {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  slug         String   @unique
+  description  String?
+  sort         Int      @default(0)
+  articleCount Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  articles Article[]
+}
+
+// ============= 标签 =============
+model Tag {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  slug         String   @unique
+  articleCount Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  articles ArticleTag[]
+}
+
+// 文章-标签 多对多
+model ArticleTag {
+  articleId Int
+  tagId     Int
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+}
+
+// ============= 文章 =============
+model Article {
+  id           Int       @id @default(autoincrement())
+  title        String
+  slug         String    @unique
+  summary      String?
+  content      String // Markdown 原文
+  htmlContent  String // 渲染后的 HTML（缓存）
+  cover        String?
+  status       String    @default("draft") // draft | published | archived
+  isTop        Boolean   @default(false)
+  allowComment Boolean   @default(true)
+  viewCount    Int       @default(0)
+  likeCount    Int       @default(0)
+  commentCount Int       @default(0)
+  wordCount    Int       @default(0)
+  readingTime  Int       @default(0) // 预估阅读分钟
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  authorId   Int
+  author     User       @relation(fields: [authorId], references: [id])
+  categoryId Int?
+  category   Category?  @relation(fields: [categoryId], references: [id])
+  tags       ArticleTag[]
+  comments   Comment[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([authorId])
+}
+
+// ============= 评论 =============
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  nickname  String?
+  email     String?
+  website   String?
+  status    Int      @default(1) // 1 正常 / 0 待审核 / -1 垃圾
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  articleId Int
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  parentId Int?
+  parent   Comment?  @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("Replies")
+
+  @@index([articleId, createdAt])
+  @@index([parentId])
+  @@index([status])
+}
+
+// ============= 点赞（文章/评论通用） =============
+model Like {
+  id         Int      @id @default(autoincrement())
+  targetType String // article | comment
+  targetId   Int
+  userId     Int?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([targetType, targetId, userId])
+  @@unique([targetType, targetId, ip])
+  @@index([targetType, targetId])
+}
+
+// ============= 友链 =============
+model FriendLink {
+  id        Int      @id @default(autoincrement())
+  name      String
+  url       String
+  logo      String?
+  desc      String?
+  sort      Int      @default(0)
+  status    Int      @default(0) // 0 待审核 / 1 通过
+  createdAt DateTime @default(now())
+}
+
+// ============= 站点配置（单例 id=1） =============
+model SiteConfig {
+  id           Int      @id @default(1)
+  siteName     String   @default("我的个人博客")
+  siteDesc     String?
+  siteKeywords String?
+  beian        String?
+  github       String?
+  email        String?
+  wechat       String?
+  qq           String?
+  avatar       String?
+  favicon      String?
+  ogImage      String?
+  commentAudit Boolean  @default(true)
+  updatedAt    DateTime @updatedAt
+}
+
+// ============= 访问统计（按天聚合） =============
+model VisitLog {
+  id        Int      @id @default(autoincrement())
+  date      String // YYYY-MM-DD
+  pv        Int      @default(0)
+  uv        Int      @default(0)
+  ip        String?
+  path      String?
+  createdAt DateTime @default(now())
+
+  @@unique([date, path])
+  @@index([date])
+}

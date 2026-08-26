@@ -1,0 +1,24 @@
+# 防止 Windows / Linux 行尾不统一导致 Git diff 一堆空行
+# 开发在 Windows,部署在 Linux(CentOS/Ubuntu),统一用 LF
+* text=auto eol=lf
+
+# 二进制不要改
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tar binary
+
+# 这些文件即使看似文本也强制 LF（shell 脚本、配置）
+*.sh text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+ecosystem.config.cjs text eol=lf
